@@ -338,6 +338,7 @@ export default function Home() {
                 key={pillar.badge}
                 badge={pillar.badge}
                 spotlightColor="rgba(255, 255, 255, 0.08)"
+                tilt={false}
               >
                 <div className="flex flex-col justify-between h-full">
                   <div>
@@ -427,6 +428,7 @@ export default function Home() {
             badge="ANNUAL TECHNO-MECHATRONICS FESTIVAL • BIT MESRA"
             spotlightColor="rgba(244, 63, 94, 0.16)"
             className="p-6 sm:p-10 lg:p-12"
+            tilt={false}
           >
             <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-center">
               {/* Left Editorial Info */}
@@ -493,6 +495,7 @@ export default function Home() {
               spotlightColor="rgba(239, 68, 68, 0.18)"
               className="p-6 sm:p-7 flex flex-col justify-between h-full group"
               outerClassName="h-full"
+              tilt={false}
             >
               <div className="flex-1 flex flex-col">
                 <SectionSlider
@@ -554,6 +557,7 @@ export default function Home() {
               spotlightColor="rgba(56, 189, 248, 0.18)"
               className="p-6 sm:p-7 flex flex-col justify-between h-full group"
               outerClassName="h-full"
+              tilt={false}
             >
               <div className="flex-1 flex flex-col">
                 <SectionSlider
