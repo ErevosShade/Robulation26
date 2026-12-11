@@ -38,7 +38,7 @@ export default function HudBox({
 
     return (
       <div
-        className={`relative select-none ${className}`}
+        className={`relative select-none ${className} animate-hud-deploy`}
         style={{
           filter: isLight
             ? 'drop-shadow(0 4px 14px rgba(15, 23, 42, 0.08)) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.05))'
@@ -163,7 +163,7 @@ export default function HudBox({
 
   return (
     <div
-      className={`relative select-none ${className} w-full h-full`}
+      className={`relative select-none ${className} w-full h-full animate-hud-deploy`}
       style={{
         filter: isLight
           ? 'drop-shadow(0 10px 25px rgba(15, 23, 42, 0.08)) drop-shadow(0 2px 5px rgba(15, 23, 42, 0.04))'
@@ -338,7 +338,7 @@ export default function HudBox({
 
       {/* Content Area Inside HUD Box */}
       <div
-        className={`absolute top-[18px] sm:top-[22px] bottom-[22px] sm:bottom-[24px] flex flex-col justify-center pointer-events-auto overflow-hidden text-left ${
+        className={`absolute top-[18px] sm:top-[22px] bottom-[22px] sm:bottom-[24px] flex flex-col justify-center pointer-events-auto overflow-hidden text-left animate-hud-text-reveal ${
           !isVariationB
             ? 'left-[26px] sm:left-[36px] md:left-[42px] right-[24px] sm:right-[76px] md:right-[88px]'
             : 'left-[24%] sm:left-[26%] md:left-[114px] xl:left-[120px] right-[24px] sm:right-[28px]'
@@ -373,6 +373,40 @@ export default function HudBox({
 
         {children}
       </div>
+
+      <style jsx>{`
+        @keyframes hudBoxDeploy {
+          0% {
+            opacity: 0;
+            transform: scaleX(0.08) scaleY(0.04);
+          }
+          45% {
+            opacity: 1;
+            transform: scaleX(1) scaleY(0.12);
+          }
+          100% {
+            opacity: 1;
+            transform: scaleX(1) scaleY(1);
+          }
+        }
+        @keyframes hudTextReveal {
+          0% {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-hud-deploy {
+          animation: hudBoxDeploy 0.75s cubic-bezier(0.16, 1, 0.3, 1) 1.15s both;
+          transform-origin: center center;
+        }
+        .animate-hud-text-reveal {
+          animation: hudTextReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.75s both;
+        }
+      `}</style>
     </div>
   );
 }

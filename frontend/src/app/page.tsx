@@ -16,6 +16,7 @@ import ScrollReveal from '@/components/ScrollReveal';
 import DecryptedText from '@/components/DecryptedText';
 import SponsorModal from '@/components/SponsorModal';
 import LazySection from '@/components/LazySection';
+import IntroLoader from '@/components/IntroLoader';
 
 const AboutHeroSection = dynamic(() => import('@/components/AboutHeroSection'), { ssr: false });
 const UnfurlingGallery = dynamic(() => import('@/components/ui/3d-parallax-unfurling-gallery'), { ssr: false });
@@ -128,6 +129,7 @@ export default function Home() {
 
   return (
     <div className="relative w-full min-h-screen bg-[#020307] text-white font-sans selection:bg-cyan-500/30 selection:text-white overflow-x-clip">
+      <IntroLoader />
       {/* =====================================================================
           FULL-PAGE BACKGROUND: <MoltenMetal /> REACT BITS WEBGL CAUSTICS
       ===================================================================== */}
@@ -170,7 +172,7 @@ export default function Home() {
         className="relative w-full min-h-[100dvh] md:h-[100dvh] md:min-h-[700px] flex flex-col justify-between overflow-x-clip md:overflow-hidden select-none z-10 group/hero pt-16 md:pt-0 pb-20 md:pb-0"
       >
         {/* Desktop Top Left Corner: SPONSOR US Trigger Button & Notification Pill Underneath */}
-        <div className="hidden md:flex flex-col items-start gap-2.5 absolute top-0 left-14 lg:left-16 z-30 pointer-events-auto">
+        <div className="hidden md:flex flex-col items-start gap-2.5 absolute top-0 left-14 lg:left-16 z-30 pointer-events-auto animate-hud-latch" style={{ animationDelay: '1.5s' }}>
           <SponsorModal />
           {showNotification && <NotificationPill />}
         </div>
@@ -182,7 +184,7 @@ export default function Home() {
 
         {/* Top Header: Heavy Structural Architectural Title with TechText */}
         <header className="relative z-20 w-full pt-2 sm:pt-4 flex flex-col items-center pointer-events-none px-4 md:pl-20">
-          <div className="w-full max-w-4xl h-[68px] xs:h-[80px] sm:h-[94px] md:h-[106px] px-4 pointer-events-auto flex items-center justify-center">
+          <div className="w-full max-w-4xl h-[68px] xs:h-[80px] sm:h-[94px] md:h-[106px] px-4 pointer-events-auto flex items-center justify-center animate-hud-wipe-ltr" style={{ animationDelay: '1.15s' }}>
             <TechText
               text="ROBOLUTION"
               fontFamily="'Space Grotesk', 'Arial Black', sans-serif"
@@ -197,7 +199,7 @@ export default function Home() {
             />
           </div>
 
-          <p className="relative font-mono text-[9px] xs:text-[10px] sm:text-[11.5px] font-bold tracking-[0.16em] sm:tracking-[0.25em] uppercase mt-1 px-2 text-center">
+          <p className="relative font-mono text-[9px] xs:text-[10px] sm:text-[11.5px] font-bold tracking-[0.16em] sm:tracking-[0.25em] uppercase mt-1 px-2 text-center animate-hud-wipe-rtl" style={{ animationDelay: '1.35s' }}>
             <span className="text-slate-400 transition-opacity duration-700 ease-out group-hover/hero:opacity-0">
               AUTONOMOUS MECHATRONICS &bull; ABU ROBOCON &bull; ROBOSAGA FEST
             </span>
@@ -244,7 +246,7 @@ export default function Home() {
             </div>
 
             {/* Center 3D NASA Curiosity Rover Wireframe with Smooth Cursor Tracking */}
-            <div className="relative z-10 w-full max-w-4xl sm:max-w-5xl h-[270px] xs:h-[310px] sm:h-[400px] lg:h-[490px] flex items-center justify-center pointer-events-none my-1 sm:my-0 sm:-translate-y-8">
+            <div className="relative z-10 w-full max-w-4xl sm:max-w-5xl h-[430px] xs:h-[460px] sm:h-[450px] lg:h-[490px] flex items-center justify-center pointer-events-none my-1 sm:my-0 sm:-translate-y-8">
               <RoverWireframe3D modelPath="/curiosity.glb" />
             </div>
 
@@ -392,10 +394,8 @@ export default function Home() {
           </p>
         </div>
 
-        {/* 3D Parallax Unfurling Matrix (Segment-wise viewport loaded) */}
-        <LazySection minHeight="250vh">
-          <UnfurlingGallery embedded={true} />
-        </LazySection>
+        {/* 3D Parallax Unfurling Matrix */}
+        <UnfurlingGallery embedded={true} />
       </section>
 
       {/* =====================================================================
@@ -793,6 +793,50 @@ export default function Home() {
         }
         .animate-notif-slide-up {
           animation: notifSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes hudWipeLtr {
+          0% {
+            clip-path: inset(0 100% 0 0);
+            transform: translateX(-12px);
+          }
+          100% {
+            clip-path: inset(0 0 0 0);
+            transform: translateX(0);
+          }
+        }
+        @keyframes hudWipeRtl {
+          0% {
+            clip-path: inset(0 0 0 100%);
+            transform: translateX(12px);
+          }
+          100% {
+            clip-path: inset(0 0 0 0);
+            transform: translateX(0);
+          }
+        }
+        @keyframes hudLatch {
+          0% {
+            opacity: 0;
+            transform: scaleX(0.08) scaleY(0.15);
+          }
+          50% {
+            opacity: 1;
+            transform: scaleX(1) scaleY(0.25);
+          }
+          100% {
+            opacity: 1;
+            transform: scaleX(1) scaleY(1);
+          }
+        }
+        .animate-hud-wipe-ltr {
+          animation: hudWipeLtr 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .animate-hud-wipe-rtl {
+          animation: hudWipeRtl 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .animate-hud-latch {
+          animation: hudLatch 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+          transform-origin: left top;
         }
       `}</style>
     </div>

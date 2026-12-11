@@ -100,17 +100,17 @@ export default function Component({
   const bannerScale = useTransform(scrollYProgress, [0, 0.15], [0.94, 1]);
   const bannerOpacity = useTransform(scrollYProgress, [0, 0.08], [0.5, 1]);
 
-  // 3D Matrix animations directly linked to scroll - no double spring delay
-  const rotateY = useTransform(scrollYProgress, [0.12, 1], [-45, -8]);
-  const rotateX = useTransform(scrollYProgress, [0.12, 1], [25, 4]);
-  const rotateZ = useTransform(scrollYProgress, [0.12, 1], [15, 2]);
-  const translateZ = useTransform(scrollYProgress, [0.12, 1], [-700, 0]);
+  // 3D Matrix animations directly linked to scroll from 0 — no dead-zone
+  const rotateY = useTransform(scrollYProgress, [0, 1], [-45, -8]);
+  const rotateX = useTransform(scrollYProgress, [0, 1], [25, 4]);
+  const rotateZ = useTransform(scrollYProgress, [0, 1], [15, 2]);
+  const translateZ = useTransform(scrollYProgress, [0, 1], [-700, 0]);
 
   // Track columns parallax animations
-  const yCol1 = useTransform(scrollYProgress, [0.12, 1], ["0%", "-40%"]);
-  const yCol2 = useTransform(scrollYProgress, [0.12, 1], ["-40%", "10%"]);
-  const yCol3 = useTransform(scrollYProgress, [0.12, 1], ["0%", "-40%"]);
-  const yCol4 = useTransform(scrollYProgress, [0.12, 1], ["-30%", "20%"]);
+  const yCol1 = useTransform(scrollYProgress, [0, 1], ["0%", "-40%"]);
+  const yCol2 = useTransform(scrollYProgress, [0, 1], ["-40%", "10%"]);
+  const yCol3 = useTransform(scrollYProgress, [0, 1], ["0%", "-40%"]);
+  const yCol4 = useTransform(scrollYProgress, [0, 1], ["-30%", "20%"]);
 
   const wrapperClasses = embedded
     ? `relative w-full ${className}`
