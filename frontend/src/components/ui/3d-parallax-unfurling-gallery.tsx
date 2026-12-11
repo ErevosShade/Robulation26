@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useMemo } from "react";
+import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 
 const ROBOTICS_GALLERY_IMAGES = [
@@ -38,12 +39,14 @@ const ImageCard = React.memo(({ src }: ImageCardProps) => {
       {/* Subtle telemetry overlay vignette */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-sky-400/[0.04] opacity-40 group-hover:opacity-20 transition-opacity pointer-events-none z-10" />
 
-      <img
-        src={encodeURI(src)}
+      <Image
+        src={src}
         alt="Robolution Mechatronics Asset"
+        fill
+        sizes="(max-width: 640px) 160px, (max-width: 768px) 220px, 320px"
+        quality={75}
         loading="lazy"
-        decoding="async"
-        className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity duration-300 rounded-[11px]"
+        className="object-cover opacity-85 group-hover:opacity-100 transition-opacity duration-300 rounded-[11px]"
       />
     </div>
   );

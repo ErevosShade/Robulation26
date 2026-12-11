@@ -80,6 +80,10 @@ export default function GlassCard({
 
   const handlePointerLeave = useCallback(() => {
     rectRef.current = null;
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
     if (spotlightRef.current) {
       spotlightRef.current.style.opacity = '0';
     }

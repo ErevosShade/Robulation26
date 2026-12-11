@@ -1,26 +1,27 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import Image from 'next/image';
 import Sidebar from '@/components/Sidebar';
 import TechText from '@/components/TechText';
 import RoverWireframe3D from '@/components/RoverWireframe3D';
 import HudBox from '@/components/HudBox';
-import AboutHeroSection from '@/components/AboutHeroSection';
 import BottomDock from '@/components/BottomDock';
-import StarBorder from '@/components/StarBorder';
 import MoltenMetal from '@/components/MoltenMetal';
 import GlassCard from '@/components/GlassCard';
 import IslandButton from '@/components/IslandButton';
 import ScrollReveal from '@/components/ScrollReveal';
-import AnimatedCounter from '@/components/AnimatedCounter';
 import DecryptedText from '@/components/DecryptedText';
-import UnfurlingGallery from '@/components/ui/3d-parallax-unfurling-gallery';
 import SponsorModal from '@/components/SponsorModal';
-import SponsorsMarquee from '@/components/SponsorsMarquee';
-import RoboSagaSlider from '@/components/RoboSagaSlider';
-import SectionSlider from '@/components/SectionSlider';
+import LazySection from '@/components/LazySection';
+
+const AboutHeroSection = dynamic(() => import('@/components/AboutHeroSection'), { ssr: false });
+const UnfurlingGallery = dynamic(() => import('@/components/ui/3d-parallax-unfurling-gallery'), { ssr: false });
+const SponsorsMarquee = dynamic(() => import('@/components/SponsorsMarquee'), { ssr: false });
+const RoboSagaSlider = dynamic(() => import('@/components/RoboSagaSlider'), { ssr: false });
+const SectionSlider = dynamic(() => import('@/components/SectionSlider'), { ssr: false });
 import {
   Wrench,
   Cpu,
@@ -32,8 +33,88 @@ import {
   Shield,
   Trophy,
   ArrowRight,
-  X
 } from 'lucide-react';
+
+const PILLARS = [
+  {
+    badge: 'FOUNDATIONAL LAB // 01',
+    icon: Wrench,
+    iconColor: 'text-white',
+    title: 'Workshops & Training',
+    description:
+      'Conducting intensive hands-on bootcamps throughout the academic year. From Arduino microcontrollers, sensor integration, and KiCAD PCB layout to advanced 3D printing and SolidWorks mechanical simulation.',
+    tags: ['Microcontrollers', '3D Printing', 'PCB Design'],
+  },
+  {
+    badge: 'FLAGSHIP ARENA // 02',
+    icon: Flame,
+    iconColor: 'text-rose-400',
+    title: 'RoboSaga 3-Day Fest',
+    description:
+      "Eastern India's premier annual techno-mechatronics extravaganza organized on the BIT Mesra campus. Featuring high-energy combat robot wars, line-tracking sprints, maze navigators, and design exhibitions.",
+    tags: ['Robot Wars', 'Maze Solvers', 'Tech Carnival'],
+  },
+  {
+    badge: 'COMPETITIVE WING // 03',
+    icon: Cpu,
+    iconColor: 'text-emerald-400',
+    title: 'Projects & Robocon',
+    description:
+      'Engineering high-precision autonomous mechatronic systems for the prestigious ABU Robocon competition. Developing 4-wheel holonomic omni-drive bases, pneumatic projectile launchers, and computer vision guidance.',
+    tags: ['ABU Robocon', 'Holonomic Drive', 'ROS • Vision'],
+  },
+];
+
+const MANIFESTO_METRICS = [
+  {
+    label: 'FOUNDED AT BIT MESRA',
+    labelColor: 'text-cyan-400',
+    value: '24+ YEARS',
+    subtext: 'Pioneering collegiate robotics since 2001.',
+    tag: 'EST. 2001',
+  },
+  {
+    label: 'ACTIVE ENGINEERING CADRE',
+    labelColor: 'text-rose-400',
+    value: '80+ MEMBERS',
+    subtext: 'Undergrads across Mechanical, ECE, and CS wings.',
+    tag: 'TEAM ROSTER',
+  },
+  {
+    label: 'ARENA PODIUMS & CITATIONS',
+    labelColor: 'text-amber-400',
+    value: '15+ NATIONAL WINS',
+    subtext: 'Techfest, Robocon, BITS Quark, and SIH hardware.',
+    tag: 'RECORD',
+  },
+];
+
+function NotificationPill({ compact = false }: { compact?: boolean }) {
+  return (
+    <aside
+      role="status"
+      aria-live="polite"
+      className={`flex items-center ${compact ? 'justify-between max-w-[94vw]' : ''} gap-2.5 p-1.5 pl-3 pr-2 rounded-full border border-white/20 hover:border-cyan-400/50 bg-[#060a14]/92 backdrop-blur-2xl shadow-[0_8px_25px_rgba(0,0,0,0.7),0_0_15px_rgba(56,189,248,0.2)] transition-all animate-notif-slide-up`}
+    >
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
+        </span>
+        <span className={`${compact ? 'text-[11px] truncate' : 'text-xs whitespace-nowrap'} font-mono font-medium text-slate-200`}>
+          K26 Batch result out
+        </span>
+      </div>
+      <Link
+        href="/announcements/k26-results"
+        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider hover:bg-cyan-300 transition-colors shadow cursor-pointer active:scale-95 shrink-0"
+      >
+        <span>SEE RESULTS</span>
+        <ArrowRight className="w-3 h-3" />
+      </Link>
+    </aside>
+  );
+}
 
 export default function Home() {
   const [showNotification, setShowNotification] = useState(false);
@@ -44,13 +125,6 @@ export default function Home() {
       setShowNotification(true);
     }
   }, []);
-
-  const handleDismissNotification = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setShowNotification(false);
-    sessionStorage.setItem('k26_results_notif_dismissed', 'true');
-  };
 
   return (
     <div className="relative w-full min-h-screen bg-[#020307] text-white font-sans selection:bg-cyan-500/30 selection:text-white overflow-x-clip">
@@ -98,28 +172,7 @@ export default function Home() {
         {/* Desktop Top Left Corner: SPONSOR US Trigger Button & Notification Pill Underneath */}
         <div className="hidden md:flex flex-col items-start gap-2.5 absolute top-0 left-14 lg:left-16 z-30 pointer-events-auto">
           <SponsorModal />
-          {showNotification && (
-            <aside
-              role="status"
-              aria-live="polite"
-              className="flex items-center gap-2.5 p-1.5 pl-3 pr-2 rounded-full border border-white/20 hover:border-cyan-400/50 bg-[#060a14]/92 backdrop-blur-2xl shadow-[0_8px_25px_rgba(0,0,0,0.7),0_0_15px_rgba(56,189,248,0.2)] transition-all animate-notif-slide-up"
-            >
-              <span className="relative flex h-2 w-2 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
-              </span>
-              <span className="text-xs font-mono font-medium text-slate-200 whitespace-nowrap">
-                K26 Batch result out
-              </span>
-              <Link
-                href="/announcements/k26-results"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider hover:bg-cyan-300 transition-colors shadow cursor-pointer active:scale-95"
-              >
-                <span>SEE RESULTS</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            </aside>
-          )}
+          {showNotification && <NotificationPill />}
         </div>
 
         {/* Top Right Corner Tech Box: EST. 2001 // BIT MESRA */}
@@ -159,32 +212,7 @@ export default function Home() {
           {/* Mobile Dedicated Sponsor Us Control & Notification Pill */}
           <div className="md:hidden mt-3 pointer-events-auto flex flex-col items-center gap-2.5 w-full">
             <SponsorModal />
-            {showNotification && (
-              <aside
-                role="status"
-                aria-live="polite"
-                className="flex items-center justify-between gap-2.5 p-1.5 pl-3 pr-2 rounded-full border border-white/20 hover:border-cyan-400/50 bg-[#060a14]/92 backdrop-blur-2xl shadow-[0_8px_25px_rgba(0,0,0,0.7),0_0_15px_rgba(56,189,248,0.2)] transition-all max-w-[94vw]"
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400" />
-                  </span>
-                  <span className="text-[11px] font-mono font-medium text-slate-200 truncate">
-                    K26 Batch result out
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <Link
-                    href="/announcements/k26-results"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white text-black font-mono text-[10px] font-bold uppercase tracking-wider hover:bg-cyan-300 transition-colors shadow cursor-pointer active:scale-95"
-                  >
-                    <span>SEE RESULTS</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
-              </aside>
-            )}
+            {showNotification && <NotificationPill compact />}
           </div>
         </header>
 
@@ -274,7 +302,9 @@ export default function Home() {
       {/* =====================================================================
           2B. ABOUT US // TEAM PRATYUMNIS (Editorial 3-Part Composition)
       ===================================================================== */}
-      <AboutHeroSection />
+      <LazySection minHeight="700px">
+        <AboutHeroSection />
+      </LazySection>
 
       {/* =====================================================================
           3. INSTITUTIONAL DOMAINS // WHAT WE DO AT ROBOLUTION
@@ -301,80 +331,37 @@ export default function Home() {
 
         {/* 3 Pillars Bento Grid with Double-Bezel GlassCard */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
-          {/* Pillar 1: Workshops & Training */}
-          <GlassCard
-            badge="FOUNDATIONAL LAB // 01"
-            spotlightColor="rgba(255, 255, 255, 0.08)"
-          >
-            <div className="flex flex-col justify-between h-full">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-white mb-6 shadow-sm">
-                  <Wrench className="w-6 h-6" />
+          {PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <GlassCard
+                key={pillar.badge}
+                badge={pillar.badge}
+                spotlightColor="rgba(255, 255, 255, 0.08)"
+              >
+                <div className="flex flex-col justify-between h-full">
+                  <div>
+                    <div className={`w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center ${pillar.iconColor} mb-6 shadow-sm`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-modern text-2xl font-bold text-white uppercase tracking-tight">
+                      {pillar.title}
+                    </h3>
+                    <p className="font-modern text-sm text-slate-300 mt-4 leading-relaxed">
+                      {pillar.description}
+                    </p>
+                  </div>
+                  <div className="mt-8 pt-4 border-t border-white/10 font-mono text-[11px] text-slate-400 flex flex-wrap gap-2">
+                    {pillar.tags.map((tag) => (
+                      <span key={tag} className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <h3 className="font-modern text-2xl font-bold text-white uppercase tracking-tight">
-                  Workshops &amp; Training
-                </h3>
-                <p className="font-modern text-sm text-slate-300 mt-4 leading-relaxed">
-                  Conducting intensive hands-on bootcamps throughout the academic year. From Arduino microcontrollers, sensor integration, and KiCAD PCB layout to advanced 3D printing and SolidWorks mechanical simulation.
-                </p>
-              </div>
-              <div className="mt-8 pt-4 border-t border-white/10 font-mono text-[11px] text-slate-400 flex flex-wrap gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">Microcontrollers</span>
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">3D Printing</span>
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">PCB Design</span>
-              </div>
-            </div>
-          </GlassCard>
-
-          {/* Pillar 2: RoboSaga Annual Fest */}
-          <GlassCard
-            badge="FLAGSHIP ARENA // 02"
-            spotlightColor="rgba(255, 255, 255, 0.08)"
-          >
-            <div className="flex flex-col justify-between h-full">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-rose-400 mb-6 shadow-sm">
-                  <Flame className="w-6 h-6" />
-                </div>
-                <h3 className="font-modern text-2xl font-bold text-white uppercase tracking-tight">
-                  RoboSaga 3-Day Fest
-                </h3>
-                <p className="font-modern text-sm text-slate-300 mt-4 leading-relaxed">
-                  Eastern India&apos;s premier annual techno-mechatronics extravaganza organized on the BIT Mesra campus. Featuring high-energy combat robot wars, line-tracking sprints, maze navigators, and design exhibitions.
-                </p>
-              </div>
-              <div className="mt-8 pt-4 border-t border-white/10 font-mono text-[11px] text-slate-400 flex flex-wrap gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">Robot Wars</span>
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">Maze Solvers</span>
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">Tech Carnival</span>
-              </div>
-            </div>
-          </GlassCard>
-
-          {/* Pillar 3: Projects & Research (Team Pratyumnis) */}
-          <GlassCard
-            badge="COMPETITIVE WING // 03"
-            spotlightColor="rgba(255, 255, 255, 0.08)"
-          >
-            <div className="flex flex-col justify-between h-full">
-              <div>
-                <div className="w-12 h-12 rounded-xl bg-white/[0.06] border border-white/15 flex items-center justify-center text-emerald-400 mb-6 shadow-sm">
-                  <Cpu className="w-6 h-6" />
-                </div>
-                <h3 className="font-modern text-2xl font-bold text-white uppercase tracking-tight">
-                  Projects &amp; Robocon
-                </h3>
-                <p className="font-modern text-sm text-slate-300 mt-4 leading-relaxed">
-                  Engineering high-precision autonomous mechatronic systems for the prestigious ABU Robocon competition. Developing 4-wheel holonomic omni-drive bases, pneumatic projectile launchers, and computer vision guidance.
-                </p>
-              </div>
-              <div className="mt-8 pt-4 border-t border-white/10 font-mono text-[11px] text-slate-400 flex flex-wrap gap-2">
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">ABU Robocon</span>
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">Holonomic Drive</span>
-                <span className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10">ROS &bull; Vision</span>
-              </div>
-            </div>
-          </GlassCard>
+              </GlassCard>
+            );
+          })}
         </div>
       </section>
 
@@ -404,8 +391,10 @@ export default function Home() {
           </p>
         </div>
 
-        {/* 3D Parallax Unfurling Matrix */}
-        <UnfurlingGallery embedded={true} />
+        {/* 3D Parallax Unfurling Matrix (Segment-wise viewport loaded) */}
+        <LazySection minHeight="250vh">
+          <UnfurlingGallery embedded={true} />
+        </LazySection>
       </section>
 
       {/* =====================================================================
@@ -663,38 +652,25 @@ export default function Home() {
 
             {/* Right Col: Authentic Society Metrics & Engineering Records */}
             <div className="lg:col-span-5 flex flex-col gap-3.5 font-mono">
-              <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#060a12]/80 backdrop-blur-md shadow-lg flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-[10px] text-cyan-400 font-bold uppercase tracking-widest">FOUNDED AT BIT MESRA</div>
-                  <div className="text-white font-black text-2xl sm:text-3xl font-mono mt-0.5">24+ YEARS</div>
-                  <div className="text-slate-400 font-sans text-xs mt-0.5">Pioneering collegiate robotics since 2001.</div>
+              {MANIFESTO_METRICS.map((metric) => (
+                <div
+                  key={metric.tag}
+                  className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#060a12]/80 backdrop-blur-md shadow-lg flex items-center justify-between gap-4"
+                >
+                  <div>
+                    <div className={`text-[10px] ${metric.labelColor} font-bold uppercase tracking-widest`}>
+                      {metric.label}
+                    </div>
+                    <div className="text-white font-black text-2xl sm:text-3xl font-mono mt-0.5">
+                      {metric.value}
+                    </div>
+                    <div className="text-slate-400 font-sans text-xs mt-0.5">{metric.subtext}</div>
+                  </div>
+                  <div className="px-3 py-1 rounded bg-white/[0.04] border border-white/10 text-[10px] text-slate-400 shrink-0">
+                    {metric.tag}
+                  </div>
                 </div>
-                <div className="px-3 py-1 rounded bg-white/[0.04] border border-white/10 text-[10px] text-slate-400 shrink-0">
-                  EST. 2001
-                </div>
-              </div>
-
-              <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#060a12]/80 backdrop-blur-md shadow-lg flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-[10px] text-rose-400 font-bold uppercase tracking-widest">ACTIVE ENGINEERING CADRE</div>
-                  <div className="text-white font-black text-2xl sm:text-3xl font-mono mt-0.5">80+ MEMBERS</div>
-                  <div className="text-slate-400 font-sans text-xs mt-0.5">Undergrads across Mechanical, ECE, and CS wings.</div>
-                </div>
-                <div className="px-3 py-1 rounded bg-white/[0.04] border border-white/10 text-[10px] text-slate-400 shrink-0">
-                  TEAM ROSTER
-                </div>
-              </div>
-
-              <div className="p-4 sm:p-5 rounded-2xl border border-white/10 bg-[#060a12]/80 backdrop-blur-md shadow-lg flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-[10px] text-amber-400 font-bold uppercase tracking-widest">ARENA PODIUMS &amp; CITATIONS</div>
-                  <div className="text-white font-black text-2xl sm:text-3xl font-mono mt-0.5">15+ NATIONAL WINS</div>
-                  <div className="text-slate-400 font-sans text-xs mt-0.5">Techfest, Robocon, BITS Quark, and SIH hardware.</div>
-                </div>
-                <div className="px-3 py-1 rounded bg-white/[0.04] border border-white/10 text-[10px] text-slate-400 shrink-0">
-                  RECORD
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </ScrollReveal>
@@ -703,7 +679,9 @@ export default function Home() {
       {/* =====================================================================
           7B. OUR SPONSORS: CONTINUOUS HARDWARE & INDUSTRY ALLIANCE MARQUEE
       ===================================================================== */}
-      <SponsorsMarquee />
+      <LazySection minHeight="240px">
+        <SponsorsMarquee />
+      </LazySection>
 
       {/* =====================================================================
           8. INSTITUTIONAL FOOTER & AUTHENTIC CONTACT
