@@ -183,12 +183,114 @@ export default function MoltenMetal({
     if (!container) return;
 
     const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const dpr = isMobile ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.0);
+
+    // =========================================================================
+    // 1. OFF-MAIN-THREAD WORKER EXECUTION (OffscreenCanvas @ 30fps)
+    // =========================================================================
+    const testCanvas = document.createElement('canvas');
+    const supportsOffscreen =
+      typeof testCanvas.transferControlToOffscreen === 'function' &&
+      typeof Worker !== 'undefined';
+
+    if (supportsOffscreen) {
+      testCanvas.style.width = '100%';
+      testCanvas.style.height = '100%';
+      testCanvas.style.display = 'block';
+      container.appendChild(testCanvas);
+
+      const worker = new Worker(new URL('../workers/molten.worker.ts', import.meta.url), {
+        type: 'module',
+      });
+      const offscreen = testCanvas.transferControlToOffscreen();
+      const rect = container.getBoundingClientRect();
+
+      worker.postMessage(
+        {
+          type: 'init',
+          canvas: offscreen,
+          width: Math.max(1, Math.floor(rect.width)),
+          height: Math.max(1, Math.floor(rect.height)),
+          dpr,
+          vertex,
+          fragment,
+          uniforms: {
+            uSpeed: speed,
+            uScale: scale,
+            uDetail: detail,
+            uGlow: glow,
+            uCoreSize: coreSize,
+            uSwirl: swirl,
+            uFold: fold,
+            uBlackPoint: blackPoint,
+            uBrightness: brightness,
+            uColorMode: colorModeToFloat(colorMode),
+            uGrain: grain ? 1 : 0,
+            uGrainIntensity: grainIntensity,
+            uOpacity: opacity,
+            uMouseStrength: mouseStrength,
+            uEnableMouse: mouseInteraction,
+            uColor1: hexToRgb(color1),
+            uColor2: hexToRgb(color2),
+            uColor3: hexToRgb(color3),
+            uBackgroundColor: hexToRgb(backgroundColor),
+            uLightMode: lightMode,
+          },
+        },
+        [offscreen]
+      );
+
+      const ro = new ResizeObserver(() => {
+        const r = container.getBoundingClientRect();
+        worker.postMessage({
+          type: 'resize',
+          width: Math.max(1, Math.floor(r.width)),
+          height: Math.max(1, Math.floor(r.height)),
+          dpr,
+        });
+      });
+      ro.observe(container);
+
+      const handleMouseMove = (e: MouseEvent) => {
+        const r = testCanvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        worker.postMessage({
+          type: 'mouse',
+          x: (e.clientX - r.left) / r.width,
+          y: 1.0 - (e.clientY - r.top) / r.height,
+        });
+      };
+      const handleMouseLeave = () => {
+        worker.postMessage({ type: 'mouse', x: 0.5, y: 0.5 });
+      };
+      testCanvas.addEventListener('mousemove', handleMouseMove, { passive: true });
+      testCanvas.addEventListener('mouseleave', handleMouseLeave, { passive: true });
+
+      const onVisibility = () => {
+        worker.postMessage({ type: 'visibility', hidden: document.hidden });
+      };
+      document.addEventListener('visibilitychange', onVisibility);
+
+      return () => {
+        ro.disconnect();
+        testCanvas.removeEventListener('mousemove', handleMouseMove);
+        testCanvas.removeEventListener('mouseleave', handleMouseLeave);
+        document.removeEventListener('visibilitychange', onVisibility);
+        worker.postMessage({ type: 'dispose' });
+        worker.terminate();
+        if (testCanvas.parentNode === container) container.removeChild(testCanvas);
+      };
+    }
+
+    // =========================================================================
+    // 2. MAIN-THREAD FALLBACK (browsers without OffscreenCanvas)
+    // =========================================================================
     const renderer = new Renderer({
       webgl: 2,
       alpha: true,
       premultipliedAlpha: true,
       antialias: false,
-      dpr: isMobile ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.0)
+      dpr
     });
 
     const gl = renderer.gl;
